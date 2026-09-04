@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>کلوپ سفید | OXIW</title>
+
+    <style>
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <iframe
+        id="oxiwFrame"
+        src="https://script.google.com/macros/s/AKfycbxM9gnVaTKV9RN9CcTFgx-imkm9vuC40sponGPuPVpo7kmjA1WcHWX-d6lYAZj-0Kk7/exec"
+        allow="fullscreen"
+    ></iframe>
+
+
+    <script>
+
+        const frame =
+            document.getElementById("oxiwFrame");
+
+
+        /*
+         * پیام‌هایی که از OXIW دریافت می‌شوند
+         */
+        window.addEventListener(
+            "message",
+            function(event) {
+
+                if (
+                    !event.data ||
+                    event.data.source !== "OXIW"
+                ) {
+                    return;
+                }
+
+                if (
+    event.data.type === "ready"
+) {
+
+    sendInitialUrl();
+
+    return;
+
+}
+                /*
+                 * درخواست تغییر URL
+                 */
+                if (
+                    event.data.type === "open"
+                ) {
+
+                    const urlId =
+                        String(
+                            event.data.urlId || ""
+                        ).trim();
+
+
+                    if (!urlId) {
+                        return;
+                    }
+
+
+                    const newUrl =
+                        window.location.pathname +
+                        "?id=" +
+                        encodeURIComponent(urlId);
+
+
+                    history.pushState(
+                        {
+                            __oxiwWrapper: true,
+                            urlId: urlId
+                        },
+                        "",
+                        newUrl
+                    );
+
+                }
+
+            }
+        );
+
+
+        /*
+         * Back / Forward مرورگر
+         */
+        window.addEventListener(
+            "popstate",
+            function(event) {
+
+                const state =
+                    event.state;
+
+
+                if (
+                    state &&
+                    state.__oxiwWrapper === true
+                ) {
+
+                    frame.contentWindow.postMessage(
+                        {
+                            source: "OXIW_WRAPPER",
+                            type: "open",
+                            urlId: state.urlId
+                        },
+                        "*"
+                    );
+
+                    return;
+                }
+
+
+                /*
+                 * برگشت به صفحه اصلی
+                 */
+                frame.contentWindow.postMessage(
+                    {
+                        source: "OXIW_WRAPPER",
+                        type: "home"
+                    },
+                    "*"
+                );
+
+            }
+        );
+
+
+        /*
+         * اگر Wrapper مستقیماً با
+         * ?id=... باز شود
+         */
+        function sendInitialUrl() {
+
+            const params =
+                new URLSearchParams(
+                    window.location.search
+                );
+
+
+            const urlId =
+                String(
+                    params.get("id") || ""
+                ).trim();
+
+
+            if (urlId) {
+
+                frame.contentWindow.postMessage(
+                    {
+                        source: "OXIW_WRAPPER",
+                        type: "open",
+                        urlId: urlId
+                    },
+                    "*"
+                );
+
+            }
+
+        }
+
+
+        /*
+         * بعد از آماده شدن iframe
+         */
+     frame.addEventListener(
+    "load",
+    function() {
+
+        /*
+         * فعلاً چیزی نمی‌فرستیم.
+         * منتظر می‌مانیم OXIW اعلام کند
+         * که اطلاعاتش آماده شده است.
+         */
+
+    }
+);
+
+    </script>
+
+</body>
+
+</html>
