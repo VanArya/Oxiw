@@ -20,11 +20,14 @@ function safePage(value: string | undefined): number {
 export default async function SeriesPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const q = single(params.q), origin = single(params.origin), countryId = single(params.countryId), genreId = single(params.genreId);
+  const sortValue = single(params.sort);
+  const sort = sortValue === "rating_desc" ? sortValue : undefined;
   const page = safePage(single(params.page));
   try {
     const [result, taxonomies] = await Promise.all([
       listCatalogItems({
         kind: "series", q, origin: origin === "iranian" || origin === "foreign" ? origin : undefined,
+        sort,
         countryId: countryId || undefined, genreId: genreId || undefined, page, pageSize: 24
       }),
       getCatalogTaxonomies().catch(() => ({ country: [], genre: [] }))
@@ -36,9 +39,9 @@ export default async function SeriesPage({ searchParams }: { searchParams: Searc
           <h1>سریال‌ها</h1>
           <p>{new Intl.NumberFormat("fa-IR").format(result.meta.total)} عنوان در نتایج این فهرست</p>
         </div>
-        <FilterForm countries={taxonomies.country} genres={taxonomies.genre} initialQuery={q} initialOrigin={origin} initialCountry={countryId} initialGenre={genreId} />
+        <FilterForm countries={taxonomies.country} genres={taxonomies.genre} initialQuery={q} initialOrigin={origin} initialCountry={countryId} initialGenre={genreId} initialSort={sort} />
         <ContentGrid items={result.data} emptyTitle="سریالی با این مشخصات پیدا نشد" />
-        <Pagination page={result.meta.page} pageSize={result.meta.pageSize} total={result.meta.total} basePath="/series" query={{ q, origin, countryId, genreId }} />
+        <Pagination page={result.meta.page} pageSize={result.meta.pageSize} total={result.meta.total} basePath="/series" query={{ q, origin, countryId, genreId, sort }} />
       </main>
     );
   } catch (error) {
