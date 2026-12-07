@@ -33,4 +33,4 @@ Public home, movie/series listings, title search, content details, SEO metadata,
 
 ## Deployment
 
-`render.staging.yaml` describes a separate free staging service. It is not applied automatically. Do not point the existing public domain to this application until acceptance tests pass and cutover is approved.
+`render.staging.yaml` describes a separate free staging service. It is not applied automatically. Render Free web services share 750 instance hours per workspace each month; exhausting that allowance suspends all Free web services in the workspace. This workspace already runs multiple services, so review current usage before creating another instance. See [Render Free service limits](https://render.com/docs/free). Do not point the existing public domain to this application until acceptance tests pass and cutover is approved.
