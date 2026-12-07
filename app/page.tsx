@@ -10,7 +10,7 @@ export default async function HomePage() {
     const [movies, series, categories] = await Promise.all([
       listCatalogItems({ kind: "movie", page: 1, pageSize: 8 }),
       listCatalogItems({ kind: "series", page: 1, pageSize: 8 }),
-      listCatalogCategories()
+      listCatalogCategories().catch(() => [])
     ]);
     const featured = [...movies.data, ...series.data].filter((item) => item.suggested).slice(0, 8);
 
