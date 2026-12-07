@@ -1,0 +1,58 @@
+name: Temporary OXIW web build and lockfile
+
+on:
+  push:
+    branches:
+      - feature/independent-nextjs-site
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: ${{ github.actor != 'github-actions[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Generate dependency lockfile
+        run: npm install --package-lock-only --ignore-scripts
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Audit production and development dependencies
+        shell: bash
+        run: |
+          npm audit --json > npm-audit.json || true
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('npm-audit.json', 'utf8'));
+          const counts = report.metadata?.vulnerabilities || {};
+          console.log('VULNERABILITY_COUNTS', JSON.stringify(counts));
+          for (const [name, issue] of Object.entries(report.vulnerabilities || {})) {
+            console.log('PACKAGE', JSON.stringify({
+              name, severity: issue.severity, isDirect: issue.isDirect,
+              range: issue.range, fixAvailable: issue.fixAvailable
+            }));
+          }
+          if ((counts.high || 0) > 0 || (counts.critical || 0) > 0) process.exitCode = 1;
+          NODE
+      - name: Commit generated lockfile on this branch
+        shell: bash
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "Expected package-lock.json was not generated."
+            exit 1
+          fi
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "No package-lock changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: add locked OXIW web dependencies"
+          git push origin HEAD
