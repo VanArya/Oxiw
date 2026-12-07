@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "حریم خصوصی" };
+export const metadata: Metadata = { title: "حریم خصوصی", robots: { index: false, follow: true } };
 export default function PrivacyPage() {
   return (
     <main className="container">
