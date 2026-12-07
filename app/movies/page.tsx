@@ -34,7 +34,7 @@ export default async function MoviesPage({ searchParams }: { searchParams: Searc
       listCatalogItems({
         kind: "movie", q, origin: origin === "iranian" || origin === "foreign" ? origin : undefined,
         countryId: countryId || undefined, genreId: genreId || undefined,
-        year: year && /^\\d{4}$/.test(year.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))))
+        year: year && /^\d{4}$/.test(year.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))))
           ? Number(year.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))))
           : undefined,
         page, pageSize: 24
