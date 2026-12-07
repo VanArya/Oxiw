@@ -11,13 +11,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const item = await getCatalogItem(id);
     if (!item) return { title: "محتوا پیدا نشد" };
+    const posterUrl = safeHttpsUrl(item.posterUrl);
     return {
       title: item.title,
       description: item.summary?.slice(0, 155) || `اطلاعات و جزئیات ${item.title} در OXIW.`,
       openGraph: {
         title: item.title,
         description: item.summary?.slice(0, 155) || "جزئیات محتوا در OXIW.",
-        images: item.posterUrl ? [item.posterUrl] : []
+        images: posterUrl ? [posterUrl] : []
       }
     };
   } catch {
