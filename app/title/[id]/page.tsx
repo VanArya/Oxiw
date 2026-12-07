@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCatalogItem, CatalogApiError } from "@/lib/catalog-api";
 import { safeHttpsUrl } from "@/lib/safe-url";
+import { getSiteOrigin } from "@/lib/site-url";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -12,8 +13,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const item = await getCatalogItem(id);
     if (!item) return { title: "محتوا پیدا نشد" };
     const posterUrl = safeHttpsUrl(item.posterUrl);
+    const siteOrigin = getSiteOrigin();
     return {
       title: item.title,
+      ...(siteOrigin ? { alternates: { canonical: `${siteOrigin}/title/${encodeURIComponent(item.id)}` } } : {}),
       description: item.summary?.slice(0, 155) || `اطلاعات و جزئیات ${item.title} در OXIW.`,
       openGraph: {
         title: item.title,
