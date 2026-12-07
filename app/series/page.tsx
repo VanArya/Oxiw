@@ -19,7 +19,8 @@ function safePage(value: string | undefined): number {
 
 export default async function SeriesPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const q = single(params.q), origin = single(params.origin), countryId = single(params.countryId), genreId = single(params.genreId);
+  const q = single(params.q), requestedOrigin = single(params.origin), countryId = single(params.countryId), genreId = single(params.genreId);
+  const origin = countryId ? undefined : (requestedOrigin === "iranian" || requestedOrigin === "foreign" ? requestedOrigin : undefined);
   const sortValue = single(params.sort);
   const sort = sortValue === "rating_desc" ? sortValue : undefined;
   const page = safePage(single(params.page));
@@ -39,7 +40,7 @@ export default async function SeriesPage({ searchParams }: { searchParams: Searc
           <h1>سریال‌ها</h1>
           <p>{new Intl.NumberFormat("fa-IR").format(result.meta.total)} عنوان در نتایج این فهرست</p>
         </div>
-        <FilterForm countries={taxonomies.country} genres={taxonomies.genre} initialQuery={q} initialOrigin={origin} initialCountry={countryId} initialGenre={genreId} initialSort={sort} />
+        <FilterForm countries={taxonomies.country} genres={taxonomies.genre} initialQuery={q} initialOrigin={origin} initialCountry={countryId} initialGenre={genreId} initialSort={sort} clearHref="/series" />
         <ContentGrid items={result.data} emptyTitle="سریالی با این مشخصات پیدا نشد" />
         <Pagination page={result.meta.page} pageSize={result.meta.pageSize} total={result.meta.total} basePath="/series" query={{ q, origin, countryId, genreId, sort }} />
       </main>
