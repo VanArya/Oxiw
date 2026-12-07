@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { getSiteOrigin } from "@/lib/site-url";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+const siteOrigin = getSiteOrigin();
 
 export const metadata: Metadata = {
-  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+  ...(siteOrigin ? { metadataBase: new URL(siteOrigin) } : {}),
   icons: { icon: "/favicon.svg" },
   title: {
     default: "OXIW | دنیای فیلم و سریال",
