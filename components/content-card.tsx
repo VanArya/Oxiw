@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CatalogItem } from "@/types/catalog";
+import { safeHttpsUrl } from "@/lib/safe-url";
 
 function yearLabel(item: CatalogItem): string | null {
   const year = item.releaseYear ?? item.seriesMetadata?.startYear;
@@ -9,14 +10,15 @@ function yearLabel(item: CatalogItem): string | null {
 export function ContentCard({ item }: { item: CatalogItem }) {
   const href = `/title/${encodeURIComponent(item.id)}`;
   const year = yearLabel(item);
+  const posterUrl = safeHttpsUrl(item.posterUrl);
   return (
     <article className="content-card">
       <Link href={href} aria-label={`مشاهده ${item.title}`}>
         <div className="poster-wrap">
-          {item.posterUrl ? (
+          {posterUrl ? (
             // Catalog poster URLs are public remote assets; plain img avoids requiring an unsafe host allowlist.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={item.posterUrl} alt={`پوستر ${item.title}`} loading="lazy" decoding="async" />
+            <img src={posterUrl} alt={`پوستر ${item.title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
           ) : (
             <div className="poster-fallback">OXIW</div>
           )}
