@@ -6,7 +6,7 @@ services:
     runtime: node
     plan: free
     region: oregon
-    branch: feature/independent-nextjs-site
+    branch: main
     buildCommand: npm ci && npm run typecheck && npm run build
     startCommand: npm start
     healthCheckPath: /health
