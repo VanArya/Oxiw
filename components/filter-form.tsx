@@ -1,0 +1,57 @@
+import type { CatalogCountry, CatalogGenre } from "@/types/catalog";
+
+type Props = {
+  countries?: CatalogCountry[];
+  genres?: CatalogGenre[];
+  initialQuery?: string;
+  initialOrigin?: string;
+  initialCountry?: string;
+  initialGenre?: string;
+  showYear?: boolean;
+  initialYear?: string;
+};
+
+export function FilterForm({
+  countries = [], genres = [], initialQuery = "", initialOrigin = "",
+  initialCountry = "", initialGenre = "", showYear = false, initialYear = ""
+}: Props) {
+  return (
+    <form className="filter-panel" action="" method="get">
+      <div className="filter-field" style={{ flex: "1 1 220px" }}>
+        <label htmlFor="q">جست‌وجو</label>
+        <input id="q" name="q" type="search" defaultValue={initialQuery} maxLength={100} placeholder="عنوان محتوا" />
+      </div>
+      <div className="filter-field">
+        <label htmlFor="origin">مبدأ تولید</label>
+        <select id="origin" name="origin" defaultValue={initialOrigin}>
+          <option value="">همه</option>
+          <option value="iranian">ایرانی</option>
+          <option value="foreign">خارجی</option>
+        </select>
+      </div>
+      <div className="filter-field">
+        <label htmlFor="countryId">کشور</label>
+        <select id="countryId" name="countryId" defaultValue={initialCountry}>
+          <option value="">همه کشورها</option>
+          {countries.map((country) => <option key={country.id} value={country.id}>{country.labelFa}</option>)}
+        </select>
+      </div>
+      {genres.length ? (
+        <div className="filter-field">
+          <label htmlFor="genreId">ژانر</label>
+          <select id="genreId" name="genreId" defaultValue={initialGenre}>
+            <option value="">همه ژانرها</option>
+            {genres.map((genre) => <option key={genre.id} value={genre.id}>{genre.labelFa}</option>)}
+          </select>
+        </div>
+      ) : null}
+      {showYear ? (
+        <div className="filter-field">
+          <label htmlFor="year">سال تولید</label>
+          <input id="year" name="year" inputMode="numeric" pattern="[0-9۰-۹]{4}" maxLength={4} defaultValue={initialYear} placeholder="مثلاً ۲۰۲۴" />
+        </div>
+      ) : null}
+      <button className="button button-primary" type="submit">اعمال فیلتر</button>
+    </form>
+  );
+}
