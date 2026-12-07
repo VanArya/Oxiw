@@ -8,7 +8,7 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   try {
-    const item = await getCatalogItem(decodeURIComponent(id));
+    const item = await getCatalogItem(id);
     if (!item) return { title: "محتوا پیدا نشد" };
     return {
       title: item.title,
@@ -28,7 +28,7 @@ export default async function TitlePage({ params }: Props) {
   const { id } = await params;
   let item;
   try {
-    item = await getCatalogItem(decodeURIComponent(id));
+    item = await getCatalogItem(id);
   } catch (error) {
     return (
       <main className="container">
