@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: oxiw-web-staging
+    runtime: node
+    plan: free
+    region: oregon
+    branch: feature/independent-nextjs-site
+    buildCommand: npm ci && npm run typecheck && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: CATALOG_API_BASE_URL
+        value: https://oxiw-catalog-core.onrender.com
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
