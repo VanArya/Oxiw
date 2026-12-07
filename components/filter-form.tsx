@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { CatalogCountry, CatalogGenre } from "@/types/catalog";
 
@@ -13,11 +14,12 @@ type Props = {
   showYear?: boolean;
   initialYear?: string;
   initialSort?: string;
+  clearHref?: string;
 };
 
 export function FilterForm({
   countries = [], genres = [], initialQuery = "", initialOrigin = "",
-  initialCountry = "", initialGenre = "", showYear = false, initialYear = "", initialSort = ""
+  initialCountry = "", initialGenre = "", showYear = false, initialYear = "", initialSort = "", clearHref
 }: Props) {
   const [origin, setOrigin] = useState(initialCountry ? "" : initialOrigin);
   const [countryId, setCountryId] = useState(initialCountry);
@@ -73,6 +75,7 @@ export function FilterForm({
           <input id="year" name="year" inputMode="numeric" pattern="[0-9۰-۹]{4}" maxLength={4} defaultValue={initialYear} placeholder="مثلاً ۲۰۲۴" />
         </div>
       ) : null}
+      {clearHref ? <Link className="button" href={clearHref}>پاک‌کردن فیلترها</Link> : null}
       <button className="button button-primary" type="submit">اعمال فیلتر</button>
     </form>
   );
