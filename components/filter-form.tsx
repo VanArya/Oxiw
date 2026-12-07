@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import type { CatalogCountry, CatalogGenre } from "@/types/catalog";
 
 type Props = {
@@ -15,6 +18,9 @@ export function FilterForm({
   countries = [], genres = [], initialQuery = "", initialOrigin = "",
   initialCountry = "", initialGenre = "", showYear = false, initialYear = ""
 }: Props) {
+  const [origin, setOrigin] = useState(initialOrigin);
+  const [countryId, setCountryId] = useState(initialCountry);
+
   return (
     <form className="filter-panel" action="" method="get">
       <div className="filter-field" style={{ flex: "1 1 220px" }}>
@@ -23,7 +29,11 @@ export function FilterForm({
       </div>
       <div className="filter-field">
         <label htmlFor="origin">مبدأ تولید</label>
-        <select id="origin" name="origin" defaultValue={initialOrigin}>
+        <select id="origin" name="origin" value={origin} onChange={(event) => {
+          const value = event.target.value;
+          setOrigin(value);
+          if (value) setCountryId("");
+        }}>
           <option value="">همه</option>
           <option value="iranian">ایرانی</option>
           <option value="foreign">خارجی</option>
@@ -31,7 +41,11 @@ export function FilterForm({
       </div>
       <div className="filter-field">
         <label htmlFor="countryId">کشور</label>
-        <select id="countryId" name="countryId" defaultValue={initialCountry}>
+        <select id="countryId" name="countryId" value={countryId} onChange={(event) => {
+          const value = event.target.value;
+          setCountryId(value);
+          if (value) setOrigin("");
+        }}>
           <option value="">همه کشورها</option>
           {countries.map((country) => <option key={country.id} value={country.id}>{country.labelFa}</option>)}
         </select>
