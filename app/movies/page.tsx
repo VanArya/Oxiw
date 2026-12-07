@@ -39,7 +39,7 @@ export default async function MoviesPage({ searchParams }: { searchParams: Searc
           : undefined,
         page, pageSize: 24
       }),
-      getCatalogTaxonomies()
+      getCatalogTaxonomies().catch(() => ({ country: [], genre: [] }))
     ]);
     return (
       <main className="container">
