@@ -1,9 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SearchForm } from "@/components/search-form";
 import { SectionHeading } from "@/components/section-heading";
 import { ContentGrid } from "@/components/content-grid";
 import { EmptyState } from "@/components/empty-state";
 import { listCatalogCategories, listCatalogItems, CatalogApiError } from "@/lib/catalog-api";
+import { getSiteOrigin } from "@/lib/site-url";
+
+const siteOrigin = getSiteOrigin();
+export const metadata: Metadata = {
+  title: "دنیای فیلم و سریال",
+  description: "جست‌وجو، کشف و بررسی فیلم‌ها و سریال‌ها در کاتالوگ OXIW.",
+  ...(siteOrigin ? { alternates: { canonical: siteOrigin } } : {})
+};
 
 export default async function HomePage() {
   try {

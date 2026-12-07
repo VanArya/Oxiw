@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
+import { getSiteOrigin } from "@/lib/site-url";
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+  const siteOrigin = getSiteOrigin();
   return {
     rules: {
       userAgent: "*",
       allow: "/",
       disallow: ["/account", "/favorites", "/health"]
     },
-    ...(siteUrl ? { sitemap: `${siteUrl}/sitemap.xml` } : {})
+    ...(siteOrigin ? { sitemap: `${siteOrigin}/sitemap.xml` } : {})
   };
 }

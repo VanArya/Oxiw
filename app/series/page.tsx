@@ -4,10 +4,13 @@ import { EmptyState } from "@/components/empty-state";
 import { FilterForm } from "@/components/filter-form";
 import { Pagination } from "@/components/pagination";
 import { listCatalogItems, getCatalogTaxonomies, CatalogApiError } from "@/lib/catalog-api";
+import { getSiteOrigin } from "@/lib/site-url";
 
+const siteOrigin = getSiteOrigin();
 export const metadata: Metadata = {
   title: "سریال‌ها",
-  description: "جست‌وجو و فیلتر سریال‌های منتشرشده در کاتالوگ OXIW."
+  description: "جست‌وجو و فیلتر سریال‌های منتشرشده در کاتالوگ OXIW.",
+  ...(siteOrigin ? { alternates: { canonical: `${siteOrigin}/series` } } : {})
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

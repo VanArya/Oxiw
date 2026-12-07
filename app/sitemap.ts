@@ -1,23 +1,8 @@
 import type { MetadataRoute } from "next";
 import { listCatalogItems } from "@/lib/catalog-api";
+import { getSiteOrigin } from "@/lib/site-url";
 
 const PAGE_SIZE = 100;
-
-function getSiteOrigin(): string | null {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!configured) return null;
-
-  try {
-    const url = new URL(configured);
-    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) {
-      return null;
-    }
-    if (url.pathname !== "/") return null;
-    return url.origin;
-  } catch {
-    return null;
-  }
-}
 
 export async function generateSitemaps(): Promise<Array<{ id: number }>> {
   if (!getSiteOrigin()) return [];
