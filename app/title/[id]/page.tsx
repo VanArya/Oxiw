@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCatalogItem, CatalogApiError } from "@/lib/catalog-api";
+import { safeHttpsUrl } from "@/lib/safe-url";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -42,13 +43,15 @@ export default async function TitlePage({ params }: Props) {
   if (!item) notFound();
 
   const year = item.releaseYear ?? item.seriesMetadata?.startYear;
+  const posterUrl = safeHttpsUrl(item.posterUrl);
+  const trailerUrl = safeHttpsUrl(item.trailerUrl);
   return (
     <main className="container">
       <div className="detail-layout">
         <div className="detail-poster">
-          {item.posterUrl ? (
+          {posterUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={item.posterUrl} alt={`پوستر ${item.title}`} />
+            <img src={posterUrl} alt={`پوستر ${item.title}`} referrerPolicy="no-referrer" />
           ) : <div className="poster-fallback" style={{ minHeight: 360 }}>OXIW</div>}
         </div>
         <article className="detail-content">
@@ -64,7 +67,7 @@ export default async function TitlePage({ params }: Props) {
           {item.summary ? <p className="detail-summary">{item.summary}</p> : <p className="detail-summary">خلاصه داستان برای این محتوا ثبت نشده است.</p>}
           {item.actors ? <p><strong>بازیگران: </strong>{item.actors}</p> : null}
           {item.seriesMetadata?.seasonsAndEpisodes ? <p><strong>فصل و قسمت: </strong>{item.seriesMetadata.seasonsAndEpisodes}</p> : null}
-          {item.trailerUrl ? <a className="button" href={item.trailerUrl} target="_blank" rel="noopener noreferrer">مشاهده تریلر</a> : null}
+          {trailerUrl ? <a className="button" href={trailerUrl} target="_blank" rel="noopener noreferrer">مشاهده تریلر</a> : null}
           <div className="notice">
             <strong>مسیر دانلود</strong>
             <p style={{ margin: "5px 0" }}>در این نسخه، دریافت فایل از طریق ربات رسمی انجام می‌شود. اتصال خرید و کیف پول وب تا تأیید هویت مشترک فعال نخواهد شد.</p>
