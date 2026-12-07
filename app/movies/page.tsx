@@ -24,8 +24,9 @@ function safePage(value: string | undefined): number {
 export default async function MoviesPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const q = single(params.q);
-  const origin = single(params.origin);
+  const requestedOrigin = single(params.origin);
   const countryId = single(params.countryId);
+  const origin = countryId ? undefined : (requestedOrigin === "iranian" || requestedOrigin === "foreign" ? requestedOrigin : undefined);
   const genreId = single(params.genreId);
   const year = single(params.year);
   const sortValue = single(params.sort);
@@ -51,7 +52,7 @@ export default async function MoviesPage({ searchParams }: { searchParams: Searc
           <h1>فیلم‌های سینمایی</h1>
           <p>{new Intl.NumberFormat("fa-IR").format(result.meta.total)} عنوان در نتایج این فهرست</p>
         </div>
-        <FilterForm countries={taxonomies.country} genres={taxonomies.genre} initialQuery={q} initialOrigin={origin} initialCountry={countryId} initialGenre={genreId} showYear initialYear={year} initialSort={sort} />
+        <FilterForm countries={taxonomies.country} genres={taxonomies.genre} initialQuery={q} initialOrigin={origin} initialCountry={countryId} initialGenre={genreId} showYear initialYear={year} initialSort={sort} clearHref="/movies" />
         <ContentGrid items={result.data} emptyTitle="فیلمی با این مشخصات پیدا نشد" />
         <Pagination page={result.meta.page} pageSize={result.meta.pageSize} total={result.meta.total} basePath="/movies" query={{ q, origin, countryId, genreId, year, sort }} />
       </main>
