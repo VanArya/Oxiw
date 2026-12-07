@@ -14,7 +14,7 @@ export function SearchForm({ compact = false, initialQuery = "", initialCategory
         type="search"
         name="q"
         defaultValue={initialQuery}
-        placeholder="نام فیلم یا سریال را جست‌وجو کن..."
+        placeholder="عنوان، بازیگر یا کد سیستم را جست‌وجو کن..."
         aria-label="عبارت جست‌وجو"
         maxLength={100}
       />
