@@ -27,7 +27,7 @@ export default async function SeriesPage({ searchParams }: { searchParams: Searc
         kind: "series", q, origin: origin === "iranian" || origin === "foreign" ? origin : undefined,
         countryId: countryId || undefined, genreId: genreId || undefined, page, pageSize: 24
       }),
-      getCatalogTaxonomies()
+      getCatalogTaxonomies().catch(() => ({ country: [], genre: [] }))
     ]);
     return (
       <main className="container">
