@@ -18,7 +18,7 @@ export function FilterForm({
   countries = [], genres = [], initialQuery = "", initialOrigin = "",
   initialCountry = "", initialGenre = "", showYear = false, initialYear = ""
 }: Props) {
-  const [origin, setOrigin] = useState(initialOrigin);
+  const [origin, setOrigin] = useState(initialCountry ? "" : initialOrigin);
   const [countryId, setCountryId] = useState(initialCountry);
 
   return (
