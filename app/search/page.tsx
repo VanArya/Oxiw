@@ -51,9 +51,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           <h1>{category ? `محتوای دسته «${category}»` : `نتیجه برای «${q}»`}</h1>
           <p>{new Intl.NumberFormat("fa-IR").format(result.meta.total)} نتیجه</p>
         </div>
-        <SearchForm initialQuery={q} initialCategory={category} initialKind={kind} />
+        <SearchForm initialQuery={q} initialCategory={category} initialKind={category ? undefined : kind} />
         <ContentGrid items={result.data} emptyTitle="محتوایی با این مشخصات پیدا نشد" />
-        <Pagination page={result.meta.page} pageSize={result.meta.pageSize} total={result.meta.total} basePath="/search" query={{ q: q.trim() || undefined, category: category || undefined, kind }} />
+        <Pagination page={result.meta.page} pageSize={result.meta.pageSize} total={result.meta.total} basePath="/search" query={{ q: q.trim() || undefined, category: category || undefined, kind: category ? undefined : kind }} />
       </main>
     );
   } catch (error) {
