@@ -31,18 +31,18 @@ async function requestJson<T>(path: string): Promise<T> {
     signal: AbortSignal.timeout(10_000)
   });
 
-  const payload = await response.json().catch(() => null) as
-    | { error?: { code?: string; message?: string; requestId?: string } }
-    | T
-    | null;
+  const payload: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const error = payload && "error" in payload ? payload.error : undefined;
+    const errorPayload =
+      payload && typeof payload === "object" && "error" in payload
+        ? (payload as { error?: { code?: string; message?: string; requestId?: string } }).error
+        : undefined;
     throw new CatalogApiError(
-      error?.message || "ارتباط با کاتالوگ با مشکل روبه‌رو شد.",
+      errorPayload?.message || "ارتباط با کاتالوگ با مشکل روبه‌رو شد.",
       response.status,
-      error?.code,
-      error?.requestId
+      errorPayload?.code,
+      errorPayload?.requestId
     );
   }
 
