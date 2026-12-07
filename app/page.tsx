@@ -44,7 +44,7 @@ export default async function HomePage() {
         ) : null}
 
         <section className="section">
-          <SectionHeading title="تازه‌های سینمایی" description="فیلم‌های منتشرشده در کاتالوگ." href="/movies" />
+          <SectionHeading title="فیلم‌های سینمایی" description="فیلم‌های منتشرشده در کاتالوگ." href="/movies" />
           <ContentGrid items={movies.data} />
         </section>
 
