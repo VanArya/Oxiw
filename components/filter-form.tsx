@@ -12,11 +12,12 @@ type Props = {
   initialGenre?: string;
   showYear?: boolean;
   initialYear?: string;
+  initialSort?: string;
 };
 
 export function FilterForm({
   countries = [], genres = [], initialQuery = "", initialOrigin = "",
-  initialCountry = "", initialGenre = "", showYear = false, initialYear = ""
+  initialCountry = "", initialGenre = "", showYear = false, initialYear = "", initialSort = ""
 }: Props) {
   const [origin, setOrigin] = useState(initialCountry ? "" : initialOrigin);
   const [countryId, setCountryId] = useState(initialCountry);
@@ -59,6 +60,13 @@ export function FilterForm({
           </select>
         </div>
       ) : null}
+      <div className="filter-field">
+        <label htmlFor="sort">مرتب‌سازی</label>
+        <select id="sort" name="sort" defaultValue={initialSort}>
+          <option value="">ترتیب پیش‌فرض</option>
+          <option value="rating_desc">بالاترین امتیاز</option>
+        </select>
+      </div>
       {showYear ? (
         <div className="filter-field">
           <label htmlFor="year">سال تولید</label>

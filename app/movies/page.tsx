@@ -28,11 +28,14 @@ export default async function MoviesPage({ searchParams }: { searchParams: Searc
   const countryId = single(params.countryId);
   const genreId = single(params.genreId);
   const year = single(params.year);
+  const sortValue = single(params.sort);
+  const sort = sortValue === "rating_desc" ? sortValue : undefined;
   const page = safePage(single(params.page));
   try {
     const [result, taxonomies] = await Promise.all([
       listCatalogItems({
         kind: "movie", q, origin: origin === "iranian" || origin === "foreign" ? origin : undefined,
+        sort,
         countryId: countryId || undefined, genreId: genreId || undefined,
         year: year && /^\d{4}$/.test(year.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))))
           ? Number(year.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))))
@@ -48,9 +51,9 @@ export default async function MoviesPage({ searchParams }: { searchParams: Searc
           <h1>فیلم‌های سینمایی</h1>
           <p>{new Intl.NumberFormat("fa-IR").format(result.meta.total)} عنوان در نتایج این فهرست</p>
         </div>
-        <FilterForm countries={taxonomies.country} genres={taxonomies.genre} initialQuery={q} initialOrigin={origin} initialCountry={countryId} initialGenre={genreId} showYear initialYear={year} />
+        <FilterForm countries={taxonomies.country} genres={taxonomies.genre} initialQuery={q} initialOrigin={origin} initialCountry={countryId} initialGenre={genreId} showYear initialYear={year} initialSort={sort} />
         <ContentGrid items={result.data} emptyTitle="فیلمی با این مشخصات پیدا نشد" />
-        <Pagination page={result.meta.page} pageSize={result.meta.pageSize} total={result.meta.total} basePath="/movies" query={{ q, origin, countryId, genreId, year }} />
+        <Pagination page={result.meta.page} pageSize={result.meta.pageSize} total={result.meta.total} basePath="/movies" query={{ q, origin, countryId, genreId, year, sort }} />
       </main>
     );
   } catch (error) {

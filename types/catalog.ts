@@ -69,6 +69,7 @@ export interface CatalogQuery {
   category?: string;
   q?: string;
   year?: number;
+  sort?: "rating_desc";
   page?: number;
   pageSize?: number;
 }
