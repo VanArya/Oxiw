@@ -1,3 +1,5 @@
+# Staging blueprint only. Do not apply until Render workspace Free-hour usage is reviewed.
+# Render grants 750 Free instance hours per workspace per month, shared across Free web services.
 services:
   - type: web
     name: oxiw-web-staging
