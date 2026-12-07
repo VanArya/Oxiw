@@ -26,7 +26,7 @@ export function FilterForm({
     <form className="filter-panel" action="" method="get">
       <div className="filter-field" style={{ flex: "1 1 220px" }}>
         <label htmlFor="q">جست‌وجو</label>
-        <input id="q" name="q" type="search" defaultValue={initialQuery} maxLength={100} placeholder="عنوان محتوا" />
+        <input id="q" name="q" type="search" defaultValue={initialQuery} maxLength={100} placeholder="عنوان، بازیگر یا کد سیستم" />
       </div>
       <div className="filter-field">
         <label htmlFor="origin">مبدأ تولید</label>
