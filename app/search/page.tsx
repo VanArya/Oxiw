@@ -31,7 +31,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   }
 
   try {
-    const result = await listCatalogItems({ q: q.trim() || undefined, category: category || undefined, kind, page: 1, pageSize: 50 });
+    const result = await listCatalogItems({
+      q: q.trim() || undefined,
+      category: category || undefined,
+      kind: category ? undefined : kind,
+      page: 1,
+      pageSize: 50
+    });
     return (
       <main className="container">
         <div className="page-heading">
