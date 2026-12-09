@@ -8,6 +8,9 @@ import { listCatalogItems, getCatalogTaxonomies, CatalogApiError } from "@/lib/c
 export const metadata: Metadata = {
   title: "فیلم‌ها",
   description: "جست‌وجو و فیلتر فیلم‌های منتشرشده در کاتالوگ OXIW."
+  alternates: process.env.NEXT_PUBLIC_SITE_URL
+    ? { canonical: process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "") + "/movies" }
+    : undefined,
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
