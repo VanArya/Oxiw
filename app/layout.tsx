@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
 
 export const metadata: Metadata = {
-  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+  ...(siteUrl ? { metadataBase: new URL(siteUrl), alternates: { canonical: "/" } } : {}),
   icons: { icon: "/favicon.svg" },
   title: {
     default: "OXIW | دنیای فیلم و سریال",
