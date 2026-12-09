@@ -15,6 +15,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: item.title,
       description: item.summary?.slice(0, 155) || `اطلاعات و جزئیات ${item.title} در OXIW.`,
+      alternates: process.env.NEXT_PUBLIC_SITE_URL
+        ? { canonical: process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "") + `/title/${encodeURIComponent(id)}` }
+        : undefined,
       openGraph: {
         title: item.title,
         description: item.summary?.slice(0, 155) || "جزئیات محتوا در OXIW.",
