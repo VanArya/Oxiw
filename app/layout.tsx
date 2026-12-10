@@ -43,8 +43,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="fa" dir="rtl">
       <body>
+        <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
         <SiteHeader />
-        {children}
+        <main id="main-content" tabIndex={-1}>
+          {children}
+        </main>
         <SiteFooter />
       </body>
     </html>
