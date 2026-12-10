@@ -1,4 +1,5 @@
-# Staging blueprint only. Do not apply until Render workspace Free-hour usage is reviewed.
+# Staging service provisioned in Render; keep this Blueprint aligned with the live service.
+# Do not map the production domain until staging acceptance tests pass and cutover is approved.
 # Render grants 750 Free instance hours per workspace per month, shared across Free web services.
 services:
   - type: web
