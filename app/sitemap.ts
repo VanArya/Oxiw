@@ -4,43 +4,46 @@ import { getSiteOrigin } from "@/lib/site-url";
 
 const PAGE_SIZE = 100;
 
-export async function generateSitemaps(): Promise<Array<{ id: number }>> {
-  if (!getSiteOrigin()) return [];
+function toSitemapEntries(
+  items: Awaited<ReturnType<typeof listCatalogItems>>["data"],
+  siteOrigin: string
+): MetadataRoute.Sitemap {
+  return items.map((item) => ({
+    url: `${siteOrigin}/title/${encodeURIComponent(item.id)}`,
+    changeFrequency: "monthly",
+    priority: 0.7
+  }));
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const siteOrigin = getSiteOrigin();
+  if (!siteOrigin) return [];
+
+  const entries: MetadataRoute.Sitemap = [
+    { url: siteOrigin, changeFrequency: "daily", priority: 1 },
+    { url: `${siteOrigin}/movies`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${siteOrigin}/series`, changeFrequency: "daily", priority: 0.9 }
+  ];
 
   try {
     const firstPage = await listCatalogItems({ page: 1, pageSize: PAGE_SIZE });
-    const pageCount = Math.max(1, Math.ceil(firstPage.meta.total / PAGE_SIZE));
-    return Array.from({ length: pageCount }, (_, index) => ({ id: index + 1 }));
-  } catch {
-    // Keep a static sitemap available even when the catalog API is temporarily unavailable.
-    return [{ id: 1 }];
-  }
-}
+    entries.push(...toSitemapEntries(firstPage.data, siteOrigin));
 
-export default async function sitemap({ id }: { id: number }): Promise<MetadataRoute.Sitemap> {
-  const siteOrigin = getSiteOrigin();
-  if (!siteOrigin || !Number.isSafeInteger(id) || id < 1) return [];
-
-  const entries: MetadataRoute.Sitemap = [];
-  if (id === 1) {
-    entries.push(
-      { url: siteOrigin, changeFrequency: "daily", priority: 1 },
-      { url: `${siteOrigin}/movies`, changeFrequency: "daily", priority: 0.9 },
-      { url: `${siteOrigin}/series`, changeFrequency: "daily", priority: 0.9 }
+    const pageSize = firstPage.meta.pageSize || PAGE_SIZE;
+    const pageCount = Math.ceil(firstPage.meta.total / pageSize);
+    const remainingPages = await Promise.allSettled(
+      Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) =>
+        listCatalogItems({ page: index + 2, pageSize })
+      )
     );
-  }
 
-  try {
-    const result = await listCatalogItems({ page: id, pageSize: PAGE_SIZE });
-    entries.push(
-      ...result.data.map((item) => ({
-        url: `${siteOrigin}/title/${encodeURIComponent(item.id)}`,
-        changeFrequency: "monthly" as const,
-        priority: 0.7
-      }))
-    );
+    for (const result of remainingPages) {
+      if (result.status === "fulfilled") {
+        entries.push(...toSitemapEntries(result.value.data, siteOrigin));
+      }
+    }
   } catch {
-    // A temporary API outage should not prevent the static routes from being indexed.
+    // Keep the main site routes available when the catalog API is temporarily unavailable.
   }
 
   return entries;
