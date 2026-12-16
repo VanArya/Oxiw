@@ -7,9 +7,10 @@ import type {
 } from "@/types/catalog";
 
 const DEFAULT_API_BASE = "https://oxiw-catalog-core.onrender.com";
+const DETAIL_FALLBACK_PAGE_SIZE = 100;
 
 export function getCatalogApiBaseUrl(): string {
-  return (process.env.CATALOG_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, "");
+  return (process.env.CATALOG_API_BASE_URL || DEFAULT_API_BASE).replace(/\\/+$/, "");
 }
 
 export class CatalogApiError extends Error {
@@ -60,12 +61,37 @@ export async function listCatalogItems(query: CatalogQuery = {}): Promise<Catalo
   return requestJson<CatalogListResponse>(`/items${suffix}`);
 }
 
+async function findCatalogItemInPublicList(id: string): Promise<CatalogItem | null> {
+  const firstPage = await listCatalogItems({
+    page: 1,
+    pageSize: DETAIL_FALLBACK_PAGE_SIZE
+  });
+  const firstMatch = firstPage.data.find((item) => item.id === id);
+  if (firstMatch) return firstMatch;
+
+  const pageCount = Math.ceil(firstPage.meta.total / DETAIL_FALLBACK_PAGE_SIZE);
+  for (let page = 2; page <= pageCount; page += 1) {
+    const response = await listCatalogItems({
+      page,
+      pageSize: DETAIL_FALLBACK_PAGE_SIZE
+    });
+    const match = response.data.find((item) => item.id === id);
+    if (match) return match;
+  }
+  return null;
+}
+
 export async function getCatalogItem(id: string): Promise<CatalogItem | null> {
   try {
     const response = await requestJson<{ data: CatalogItem }>(`/items/${encodeURIComponent(id)}`);
     return response.data;
   } catch (error) {
-    if (error instanceof CatalogApiError && error.status === 404) return null;
+    if (error instanceof CatalogApiError && error.status === 404) {
+      // The public list is the source used by cards. Re-check it before
+      // declaring a detail URL missing, so an endpoint-level lookup mismatch
+      // does not hide an item that is already publicly listed.
+      return findCatalogItemInPublicList(id);
+    }
     throw error;
   }
 }
