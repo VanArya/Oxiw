@@ -10,7 +10,7 @@ const DEFAULT_API_BASE = "https://oxiw-catalog-core.onrender.com";
 const DETAIL_FALLBACK_PAGE_SIZE = 100;
 
 export function getCatalogApiBaseUrl(): string {
-  return (process.env.CATALOG_API_BASE_URL || DEFAULT_API_BASE).replace(/\\/+$/, "");
+  return (process.env.CATALOG_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, "");
 }
 
 export class CatalogApiError extends Error {
