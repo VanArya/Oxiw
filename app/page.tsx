@@ -32,19 +32,41 @@ function publicLink(value?: string): string | undefined {
   return safeHttpsUrl(value);
 }
 
-const mainBotUrl = publicLink(process.env.NEXT_PUBLIC_TELEGRAM_MAIN_BOT_URL);
 const downloadBotUrl = publicLink(process.env.NEXT_PUBLIC_TELEGRAM_DOWNLOAD_BOT_URL);
+
+async function getMainBotUrl(): Promise<string | undefined> {
+  const configuredUrl = publicLink(process.env.NEXT_PUBLIC_TELEGRAM_MAIN_BOT_URL);
+  if (configuredUrl) return configuredUrl;
+
+  const infoUrl = publicLink(process.env.TELEGRAM_MAIN_BOT_INFO_URL)
+    ?? "https://oxiw-telegram-bot.onrender.com/public/bot-info";
+  try {
+    const response = await fetch(infoUrl, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!response.ok) return undefined;
+    const payload: unknown = await response.json();
+    if (!payload || typeof payload !== "object" || !("username" in payload)) return undefined;
+    const username = payload.username;
+    if (typeof username !== "string" || !/^[A-Za-z0-9_]{5,32}$/.test(username)) return undefined;
+    return `https://t.me/${username}`;
+  } catch {
+    return undefined;
+  }
+}
 const contactUrl = publicLink(process.env.NEXT_PUBLIC_CONTACT_URL);
 const rawContactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "";
 const contactEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawContactEmail) ? rawContactEmail : undefined;
 
 export default async function HomePage() {
   try {
-    const [moviesResult, seriesResult, popularResult, categories] = await Promise.all([
+    const [moviesResult, seriesResult, popularResult, categories, mainBotUrl] = await Promise.all([
       listCatalogItems({ kind: "movie", page: 1, pageSize: 100 }),
       listCatalogItems({ kind: "series", page: 1, pageSize: 100 }),
       listCatalogItems({ sort: "rating_desc", page: 1, pageSize: 8 }),
-      listCatalogCategories().catch(() => [])
+      listCatalogCategories().catch(() => []),
+      getMainBotUrl()
     ]);
 
     const movies = newestFirst(moviesResult.data);
