@@ -1,0 +1,31 @@
+name: Build Oxiw Manager for Windows
+on:
+  push:
+    branches: [club-white-manager]
+    paths: ['club-white-manager/**', '.github/workflows/oxiw-manager-windows.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install build dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+        working-directory: club-white-manager
+      - name: Build Windows executable
+        run: python -m PyInstaller --clean --noconfirm --windowed --onefile --name Oxiw_Manager --hidden-import arabic_reshaper --hidden-import bidi.algorithm --add-data "data/oxiw_seed.json.gz;data" --add-data "data/ClubWhite_Main_Source.xlsx;data" --add-data "data/ClubWhite_Checklist_Source.xlsx;data" main.py
+        working-directory: club-white-manager
+      - name: Verify executable exists
+        shell: pwsh
+        run: |
+          if (!(Test-Path "club-white-manager/dist/Oxiw_Manager.exe")) {
+            throw "PyInstaller did not produce Oxiw_Manager.exe"
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Oxiw-Manager-Windows
+          path: club-white-manager/dist/Oxiw_Manager.exe
+          if-no-files-found: error
