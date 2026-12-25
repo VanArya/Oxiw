@@ -25,7 +25,7 @@ jobs:
 
       - name: Build EXE
         run: |
-          python -m PyInstaller --clean --noconfirm --windowed --onefile --name Oxiw_Manager --hidden-import arabic_reshaper --hidden-import bidi.algorithm --add-data "data/oxiw_seed.json.gz;data" --add-data "data/ClubWhite_Main_Source.xlsx;data" --add-data "data/ClubWhite_Checklist_Source.xlsx;data" main.py
+          python -m PyInstaller --clean --noconfirm --onefile --name Oxiw_Manager --hidden-import arabic_reshaper --hidden-import bidi.algorithm --add-data "data/oxiw_seed.json.gz;data" --add-data "data/ClubWhite_Main_Source.xlsx;data" --add-data "data/ClubWhite_Checklist_Source.xlsx;data" main.py
         working-directory: club-white-manager
 
       - name: Upload EXE
