@@ -1,0 +1,25 @@
+name: Build Club White Windows App
+on:
+  push:
+    branches: [club-white-management]
+    paths: ['club-white-manager/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: club-white-manager
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt pyinstaller
+      - run: pyinstaller --noconfirm --clean --windowed --name ClubWhiteManager app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClubWhiteManager-Windows
+          path: club-white-manager/dist/ClubWhiteManager/
